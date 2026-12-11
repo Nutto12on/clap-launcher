@@ -1,0 +1,10 @@
+.venv/
+.venv*/
+__pycache__/
+*.pyc
+logs/
+*.wav
+.tmp/
+
+# personal settings (paths, microphone name) -- copy config.example.json instead
+config.json
