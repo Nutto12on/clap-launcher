@@ -202,27 +202,19 @@ python clap_launcher.py -v               log ละเอียด
 python clap_launcher.py --test-action 2
 ```
 
-**2. ดับเบิลคลิก `check.bat`** — จะบอกว่า "Windows เปิดแอปได้ไหม" กับ "Python เปิดแอปได้ไหม" แยกกัน
-
-- **ข้อ 1 OK แต่ข้อ 2 FAIL** → Python ที่ใช้มีปัญหา (พบบ่อย: รันจาก venv / terminal ที่ถูกจำกัดสิทธิ์)
-  วิธีแก้: รันด้วย Python ของระบบตามปกติ (`python clap_launcher.py ...`) และปิด instance เก่าด้วย `stop.bat` ก่อน
-- **ข้อ 1 FAIL ด้วย** → Windows/แอปนั้นมีปัญหาเอง ลองเปิดแอปด้วยมือดูก่อน
-
-**3. ดูว่าโปรแกรมถูกรันในสิทธิ์สูงหรือเปล่า** — เปิด `logs\clap-launcher.log` แล้วดูบรรทัดแรก ๆ
+**2. ดู log ล่าสุด** — เปิด `logs\clap-launcher.log` ถ้าเห็นบรรทัดทำนองนี้:
 
 ```text
-WARNING กำลังรันในสิทธิ์ Administrator -- แอปจาก Microsoft Store (Calculator, Notepad ฯลฯ) จะเปิดไม่ขึ้น
+แอปปิดทันทีหลังเปิด (exit 0xC0000409) -> app: ...
+เปิดไม่สำเร็จ (...) : ...
+WARNING กำลังรันในสิทธิ์ Administrator -- แอปจาก Microsoft Store จะเปิดไม่ขึ้น
 ```
 
-สาเหตุที่พบบ่อยที่สุดคือ **รันจาก terminal ที่มีสิทธิ์สูง/ถูกจำกัด** (Administrator, terminal ของโปรแกรมอื่น,
-sandbox, remote session) — Windows จะไม่ยอมให้แอปจาก Microsoft Store เปิดจากกระบวนการพวกนี้
-แล้วมันจะล้มเหลวแบบเงียบ ๆ หรือ crash (`exit 0xC0000409`)
+- **Administrator / terminal ที่ถูกจำกัดสิทธิ์** → Windows ไม่ยอมให้เปิดแอป Store
+  วิธีแก้: ดับเบิลคลิก `start.bat` จาก File Explorer ปกติ (ไม่ใช่ "Run as administrator")
+- **แอป crash เอง** → ลองเปิดแอปนั้นด้วยมือดู ถ้าเปิดไม่ได้เหมือนกัน = ปัญหาที่ตัวแอป ไม่ใช่ที่โปรแกรมนี้
 
-✅ วิธีรันที่ถูก: **ดับเบิลคลิก `start.bat` / `start-debug.bat` จากหน้าต่าง File Explorer ปกติ**
-(หรือเปิด Command Prompt / PowerShell ธรรมดา — ไม่ใช่ "Run as administrator")
-
-ถ้าแอปที่สั่งยังไม่ขึ้นทั้งที่รันแบบปกติ ให้เปิดแอปนั้นด้วยมือ 1 ครั้งก่อน ถ้าเปิดไม่ได้เหมือนกัน = แอปนั้นมีปัญหาเอง
-หรือใช้ `{ "type": "cmd", "target": "start \"\" notepad.exe" }` ซึ่งเปิดผ่าน shell แทน
+✅ ทางเลือกถ้าแอปหนึ่งยัง stubborn: ใช้ `{ "type": "cmd", "target": "start \"\" notepad.exe" }` (เปิดผ่าน shell)
 
 ---
 
@@ -252,9 +244,7 @@ clap-launcher\
 ├─ tests\test_detector.py  เทสต์ตัวตรวจจับด้วยสัญญาณเสียงสังเคราะห์
 ├─ tests\test_actions.py   เทสต์ config และการสั่งงาน
 ├─ setup.bat / start.bat / start-debug.bat / stop.bat / remove-startup.bat
-├─ check.bat            ทดสอบว่า Windows/Python เปิดแอปได้ไหม (แยก 2 ข้อ)
 ├─ test.bat             สั่งงาน "ปรบมือ 2 ครั้ง" ทันทีโดยไม่ต้องปรบมือ
-├─ tests.bat            รันเทสต์ทั้งหมด
 ├─ LICENSE              MIT
 └─ logs\clap-launcher.log
 ```
@@ -265,8 +255,6 @@ clap-launcher\
 ## 7. เทสต์
 
 ```bat
-tests.bat
-:: หรือ
 python -m unittest discover -s tests -v
 ```
 
